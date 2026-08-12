@@ -169,7 +169,7 @@ function openAuthModal(mode = 'login') {
 }
 
 // ---------------------------------------------------------------------
-// CUSTOMER SIGNUP (FORCED ROLE: CUSTOMER — NO ROLE SELECTOR)
+// CUSTOMER SIGNUP
 // ---------------------------------------------------------------------
 $('#signupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -182,7 +182,6 @@ $('#signupForm').addEventListener('submit', async (e) => {
   btn.disabled = true;
   btn.textContent = 'Creating Customer Account…';
 
-  // Automatically assign role: 'customer'
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -190,7 +189,7 @@ $('#signupForm').addEventListener('submit', async (e) => {
       data: {
         full_name: name,
         phone: phone,
-        role: 'customer' // Mandatory Customer Role
+        role: 'customer'
       }
     }
   });
@@ -202,13 +201,12 @@ $('#signupForm').addEventListener('submit', async (e) => {
     return;
   }
 
-  // Insert or update profile row in public.profiles table
   if (data.user) {
     await supabase.from('profiles').upsert({
       id: data.user.id,
       full_name: name,
       phone: phone,
-      role: 'customer', // Customer Role
+      role: 'customer',
     });
   }
 
@@ -247,29 +245,192 @@ $('#loginForm').addEventListener('submit', async (e) => {
 });
 
 // ---------------------------------------------------------------------
-// LOAD DATA FROM DATABASE WITH PUBLIC FALLBACKS
+// LOAD DATA FROM DATABASE WITH FULL PH FLEET FALLBACKS
 // ---------------------------------------------------------------------
 const DEFAULT_CATEGORIES = [
-  { id: 1, name: 'Sedans' },
-  { id: 2, name: 'MPVs & Crossovers' },
-  { id: 3, name: 'SUVs & Pickups' },
-  { id: 4, name: 'Motorcycles' },
-  { id: 5, name: 'Passenger Vans' }
+  { id: 1, name: 'Motorcycles', daily_rate: 2000, description: 'Automatic scooters & motorbikes' },
+  { id: 2, name: 'Economy & Hatchbacks', daily_rate: 2200, description: 'Compact fuel-efficient hatchbacks & sedans' },
+  { id: 3, name: 'Sedans', daily_rate: 2500, description: '5-Seater comfortable subcompact sedans' },
+  { id: 4, name: 'MPVs & Crossovers', daily_rate: 3000, description: '7 to 8-Seater family MPVs' },
+  { id: 5, name: 'SUVs & Pickups', daily_rate: 4200, description: 'Midsize 7-Seater SUVs & Pickup Trucks' },
+  { id: 6, name: 'Passenger Vans', daily_rate: 5000, description: '14-Seater full-size passenger vans' }
 ];
 
 const DEFAULT_VEHICLES = [
-  { id: 1, name: 'Toyota Vios 1.3 XLE', category_id: 1, plate_number: 'NGL-8821', status: 'available', seats: 5, transmission: 'Automatic', fuel_type: 'Gasoline', has_ac: true, daily_rate: 2500, image_url: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?w=800&auto=format&fit=crop&q=80' },
-  { id: 2, name: 'Toyota Innova 2.8 E Diesel', category_id: 2, plate_number: 'CAK-4019', status: 'available', seats: 7, transmission: 'Automatic', fuel_type: 'Diesel', has_ac: true, daily_rate: 3200, image_url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80' },
-  { id: 3, name: 'Toyota Fortuner 2.8 Q 4x2', category_id: 3, plate_number: 'DAN-7712', status: 'available', seats: 7, transmission: 'Automatic', fuel_type: 'Diesel', has_ac: true, daily_rate: 4200, image_url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&auto=format&fit=crop&q=80' },
-  { id: 4, name: 'Ford Ranger Raptor 2.0L Bi-Turbo', category_id: 3, plate_number: 'NEO-1092', status: 'available', seats: 5, transmission: 'Automatic', fuel_type: 'Diesel', has_ac: true, daily_rate: 4500, image_url: 'https://images.unsplash.com/photo-1551830820-330a71b99659?w=800&auto=format&fit=crop&q=80' },
-  { id: 5, name: 'Yamaha NMAX 155 ABS', category_id: 4, plate_number: 'MC-4821', status: 'available', seats: 2, transmission: 'Automatic', fuel_type: 'Gasoline', has_ac: false, daily_rate: 2000, image_url: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&auto=format&fit=crop&q=80' },
-  { id: 6, name: 'Toyota HiAce Commuter Deluxe 3.0L', category_id: 5, plate_number: 'VAN-9081', status: 'available', seats: 14, transmission: 'Manual', fuel_type: 'Diesel', has_ac: true, daily_rate: 5000, image_url: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800&auto=format&fit=crop&q=80' }
+  {
+    id: 1,
+    name: 'Toyota Fortuner 2.8 V 4x2 AT',
+    category_id: 5,
+    plate_number: 'NBD-8842',
+    status: 'available',
+    seats: 7,
+    transmission: 'Automatic',
+    fuel_type: 'Diesel',
+    has_ac: true,
+    daily_rate: 4200,
+    image_url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&auto=format&fit=crop&q=80',
+    description: '7-Seater Premium Diesel SUV. High ground clearance, leather seats, dual aircon.'
+  },
+  {
+    id: 2,
+    name: 'Toyota Vios 1.5 G CVT',
+    category_id: 3,
+    plate_number: 'NCO-2914',
+    status: 'available',
+    seats: 5,
+    transmission: 'Automatic',
+    fuel_type: 'Gasoline',
+    has_ac: true,
+    daily_rate: 2500,
+    image_url: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?w=800&auto=format&fit=crop&q=80',
+    description: '5-Seater Subcompact Sedan. Excellent fuel efficiency, automatic transmission.'
+  },
+  {
+    id: 3,
+    name: 'Toyota Innova 2.8 E Diesel AT',
+    category_id: 4,
+    plate_number: 'DAR-4921',
+    status: 'available',
+    seats: 8,
+    transmission: 'Automatic',
+    fuel_type: 'Diesel',
+    has_ac: true,
+    daily_rate: 3200,
+    image_url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80',
+    description: '8-Seater MPV. Powerful 2.8L Diesel engine with dual AC.'
+  },
+  {
+    id: 4,
+    name: 'Mitsubishi Montero Sport GT 4x2',
+    category_id: 5,
+    plate_number: 'NGF-7102',
+    status: 'available',
+    seats: 7,
+    transmission: 'Automatic',
+    fuel_type: 'Diesel',
+    has_ac: true,
+    daily_rate: 4200,
+    image_url: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800&auto=format&fit=crop&q=80',
+    description: '7-Seater SUV. 2.4L MIVEC Turbo Diesel engine, smooth 8-speed automatic.'
+  },
+  {
+    id: 5,
+    name: 'Ford Ranger Raptor 2.0L Bi-Turbo',
+    category_id: 5,
+    plate_number: 'CBL-9481',
+    status: 'available',
+    seats: 5,
+    transmission: 'Automatic',
+    fuel_type: 'Diesel',
+    has_ac: true,
+    daily_rate: 4500,
+    image_url: 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=800&auto=format&fit=crop&q=80',
+    description: '5-Seater Pickup Truck. FOX Racing shocks, 4x4 Off-road mode.'
+  },
+  {
+    id: 6,
+    name: 'Mitsubishi Xpander GLS 1.5 AT',
+    category_id: 4,
+    plate_number: 'NBF-3910',
+    status: 'available',
+    seats: 7,
+    transmission: 'Automatic',
+    fuel_type: 'Gasoline',
+    has_ac: true,
+    daily_rate: 3000,
+    image_url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&auto=format&fit=crop&q=80',
+    description: '7-Seater Modern Crossover MPV. Spacious 3-row seating, flexible cargo space.'
+  },
+  {
+    id: 7,
+    name: 'Mitsubishi Mirage G4 GLX AT',
+    category_id: 2,
+    plate_number: 'NDB-5012',
+    status: 'available',
+    seats: 5,
+    transmission: 'Automatic',
+    fuel_type: 'Gasoline',
+    has_ac: true,
+    daily_rate: 2200,
+    image_url: 'https://images.unsplash.com/photo-1541348263662-e082662d82da?w=800&auto=format&fit=crop&q=80',
+    description: '5-Seater Economy Sedan. Highly fuel-efficient 1.2L engine.'
+  },
+  {
+    id: 8,
+    name: 'Toyota Wigo 1.0 G CVT',
+    category_id: 2,
+    plate_number: 'NCL-1049',
+    status: 'available',
+    seats: 5,
+    transmission: 'Automatic',
+    fuel_type: 'Gasoline',
+    has_ac: true,
+    daily_rate: 2200,
+    image_url: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=800&auto=format&fit=crop&q=80',
+    description: '5-Seater Hatchback. Compact city hatchback with agile handling.'
+  },
+  {
+    id: 9,
+    name: 'Toyota HiAce Commuter Deluxe 2.8',
+    category_id: 6,
+    plate_number: 'VAA-8012',
+    status: 'available',
+    seats: 14,
+    transmission: 'Manual',
+    fuel_type: 'Diesel',
+    has_ac: true,
+    daily_rate: 5000,
+    image_url: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80',
+    description: '14-Seater Full-size Passenger Van. Front engine layout, strong rear AC.'
+  },
+  {
+    id: 10,
+    name: 'Yamaha NMAX 155 ABS (Motorcycle)',
+    category_id: 1,
+    plate_number: '128-NMX',
+    status: 'available',
+    seats: 2,
+    transmission: 'Automatic',
+    fuel_type: 'Gasoline',
+    has_ac: false,
+    daily_rate: 2000,
+    image_url: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&auto=format&fit=crop&q=80',
+    description: '155cc Automatic Maxi Scooter. Variable Valve Actuation (VVA), ABS front/rear.'
+  },
+  {
+    id: 11,
+    name: 'Honda Click 125i (Motorcycle)',
+    category_id: 1,
+    plate_number: '904-CLK',
+    status: 'available',
+    seats: 2,
+    transmission: 'Automatic',
+    fuel_type: 'Gasoline',
+    has_ac: false,
+    daily_rate: 2000,
+    image_url: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop&q=80',
+    description: '125cc Automatic Scooter. Sporty design, combi-brake system.'
+  },
+  {
+    id: 12,
+    name: 'Honda ADV 160 (Motorcycle)',
+    category_id: 1,
+    plate_number: '481-ADV',
+    status: 'available',
+    seats: 2,
+    transmission: 'Automatic',
+    fuel_type: 'Gasoline',
+    has_ac: false,
+    daily_rate: 2000,
+    image_url: 'https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=800&auto=format&fit=crop&q=80',
+    description: '160cc Adventure Scooter. Long-travel suspension, HSTC torque control.'
+  }
 ];
 
 async function loadCategories() {
   try {
     const { data } = await supabase.from('categories').select('*').order('name');
-    state.categories = (data && data.length) ? data : DEFAULT_CATEGORIES;
+    state.categories = (data && data.length > 0) ? data : DEFAULT_CATEGORIES;
   } catch (e) {
     state.categories = DEFAULT_CATEGORIES;
   }
@@ -277,8 +438,8 @@ async function loadCategories() {
 
 async function loadVehicles() {
   try {
-    const { data } = await supabase.from('vehicles').select('*').order('name');
-    state.vehicles = (data && data.length) ? data : DEFAULT_VEHICLES;
+    const { data } = await supabase.from('vehicles').select('*, categories(name, daily_rate)').order('name');
+    state.vehicles = (data && data.length > 0) ? data : DEFAULT_VEHICLES;
   } catch (e) {
     state.vehicles = DEFAULT_VEHICLES;
   }
@@ -301,23 +462,25 @@ function getVehicleRate(v) {
   if (v.daily_rate && Number(v.daily_rate) >= 2000) return Number(v.daily_rate);
   const name = (v.name || '').toLowerCase();
   if (name.includes('nmax') || name.includes('click') || name.includes('adv')) return 2000;
-  if (name.includes('wigo') || name.includes('mirage')) return 2300;
+  if (name.includes('wigo') || name.includes('mirage')) return 2200;
   if (name.includes('vios')) return 2500;
-  if (name.includes('innova') || name.includes('xpander')) return 3200;
+  if (name.includes('innova') || name.includes('xpander')) return 3000;
   if (name.includes('fortuner') || name.includes('montero')) return 4200;
   if (name.includes('ranger') || name.includes('raptor')) return 4500;
   if (name.includes('hiace') || name.includes('van')) return 5000;
-  return 2200;
+  return 2500;
 }
 
 function getVehicleCategory(v) {
   if (v.categories?.name) return v.categories.name;
+  const catObj = state.categories.find(c => String(c.id) === String(v.category_id));
+  if (catObj) return catObj.name;
   const name = (v.name || '').toLowerCase();
-  if (name.includes('nmax') || name.includes('click') || name.includes('adv')) return 'Motorcycles';
+  if (name.includes('nmax') || name.includes('click') || name.includes('adv') || name.includes('motorcycle')) return 'Motorcycles';
   if (name.includes('wigo') || name.includes('mirage')) return 'Economy & Hatchbacks';
   if (name.includes('vios')) return 'Sedans';
   if (name.includes('innova') || name.includes('xpander')) return 'MPVs & Crossovers';
-  if (name.includes('fortuner') || name.includes('montero') || name.includes('ranger')) return 'SUVs & Pickups';
+  if (name.includes('fortuner') || name.includes('montero') || name.includes('ranger') || name.includes('raptor')) return 'SUVs & Pickups';
   if (name.includes('hiace') || name.includes('van')) return 'Passenger Vans';
   return 'Standard';
 }
@@ -325,11 +488,19 @@ function getVehicleCategory(v) {
 function getVehicleImage(v) {
   if (v.image_url && v.image_url.startsWith('http')) return v.image_url;
   const name = (v.name || '').toLowerCase();
+  if (name.includes('ranger') || name.includes('raptor')) return 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('adv')) return 'https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('click')) return 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('nmax')) return 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('montero')) return 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('xpander')) return 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('mirage')) return 'https://images.unsplash.com/photo-1541348263662-e082662d82da?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('wigo')) return 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('hiace') || name.includes('van')) return 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&auto=format&fit=crop&q=80';
+  if (name.includes('fortuner')) return 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&auto=format&fit=crop&q=80';
   if (name.includes('vios')) return 'https://images.unsplash.com/photo-1590362891991-f776e747a588?w=800&auto=format&fit=crop&q=80';
   if (name.includes('innova')) return 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&auto=format&fit=crop&q=80';
-  if (name.includes('fortuner')) return 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&auto=format&fit=crop&q=80';
-  if (name.includes('nmax')) return 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&auto=format&fit=crop&q=80';
-  return 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800&auto=format&fit=crop&q=80';
+  return 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&auto=format&fit=crop&q=80';
 }
 
 // ---------------------------------------------------------------------
@@ -363,11 +534,38 @@ function renderCategories() {
 function renderVehicles() {
   const grid = $('#vehiclesGrid');
 
+  const selectedCatObj = state.categories.find(c => String(c.id) === String(state.selectedCategory));
+  const targetCatName = (selectedCatObj ? selectedCatObj.name : state.selectedCategory).toLowerCase();
+
   const filtered = state.vehicles.filter(v => {
     const rate = getVehicleRate(v);
-    const catName = getVehicleCategory(v);
-    const matchesCat = state.selectedCategory === 'all' || String(v.category_id) === state.selectedCategory || catName === state.selectedCategory;
-    const matchesQuery = !state.searchQuery || v.name.toLowerCase().includes(state.searchQuery.toLowerCase()) || (v.plate_number && v.plate_number.toLowerCase().includes(state.searchQuery.toLowerCase()));
+    const catName = getVehicleCategory(v).toLowerCase();
+    const nameLower = (v.name || '').toLowerCase();
+
+    let matchesCat = state.selectedCategory === 'all';
+    if (!matchesCat) {
+      if (String(v.category_id) === String(state.selectedCategory)) {
+        matchesCat = true;
+      } else if (selectedCatObj && String(v.category_id) === String(selectedCatObj.id)) {
+        matchesCat = true;
+      } else if (catName === targetCatName) {
+        matchesCat = true;
+      } else if (targetCatName.includes('suv') && (catName.includes('suv') || nameLower.includes('fortuner') || nameLower.includes('montero') || nameLower.includes('ranger') || nameLower.includes('raptor'))) {
+        matchesCat = true;
+      } else if (targetCatName.includes('motorcycle') && (catName.includes('motorcycle') || nameLower.includes('nmax') || nameLower.includes('click') || nameLower.includes('adv'))) {
+        matchesCat = true;
+      } else if (targetCatName.includes('sedan') && (catName.includes('sedan') || nameLower.includes('vios') || nameLower.includes('mirage'))) {
+        matchesCat = true;
+      } else if (targetCatName.includes('mpv') && (catName.includes('mpv') || nameLower.includes('innova') || nameLower.includes('xpander'))) {
+        matchesCat = true;
+      } else if (targetCatName.includes('economy') && (catName.includes('economy') || nameLower.includes('wigo') || nameLower.includes('mirage'))) {
+        matchesCat = true;
+      } else if (targetCatName.includes('van') && (catName.includes('van') || nameLower.includes('hiace'))) {
+        matchesCat = true;
+      }
+    }
+
+    const matchesQuery = !state.searchQuery || nameLower.includes(state.searchQuery.toLowerCase()) || (v.plate_number && v.plate_number.toLowerCase().includes(state.searchQuery.toLowerCase()));
     const matchesPrice = rate <= state.maxPrice;
     return matchesCat && matchesQuery && matchesPrice;
   });
@@ -389,6 +587,12 @@ function renderVehicles() {
     const imgUrl = getVehicleImage(v);
     const isAvailable = v.status === 'available';
 
+    const isMotorcycle = catName.toLowerCase().includes('motorcycle') || (v.name || '').toLowerCase().match(/(nmax|click|adv|motorcycle|scooter)/);
+    const specSeats = isMotorcycle ? `${v.seats ?? 2} Seats` : `${v.seats ?? 5} Seats`;
+    const specIconAc = isMotorcycle
+      ? `<span class="vehicle-spec-item"><i class="fa-solid fa-helmet-safety" style="color:#0284c7;"></i> Helmet Included</span>`
+      : `<span class="vehicle-spec-item"><i class="fa-solid fa-snowflake" style="color:#0284c7;"></i> ${v.has_ac !== false ? 'AC' : 'Non-AC'}</span>`;
+
     const statusBadge = isAvailable
       ? `<span class="badge badge-available"><i class="fa-solid fa-circle-check"></i> Available</span>`
       : v.status === 'in_service' || v.status === 'maintenance'
@@ -408,10 +612,10 @@ function renderVehicles() {
           </div>
 
           <div class="vehicle-specs">
-            <span class="vehicle-spec-item"><i class="fa-solid fa-users" style="color:#0284c7;"></i> ${v.seats ?? 5} Seats</span>
-            <span class="vehicle-spec-item"><i class="fa-solid fa-gear" style="color:#2563eb;"></i> ${v.transmission ?? 'Auto'}</span>
+            <span class="vehicle-spec-item"><i class="fa-solid fa-users" style="color:#0284c7;"></i> ${specSeats}</span>
+            <span class="vehicle-spec-item"><i class="fa-solid fa-gear" style="color:#2563eb;"></i> ${v.transmission ?? 'Automatic'}</span>
             <span class="vehicle-spec-item"><i class="fa-solid fa-gas-pump" style="color:#d97706;"></i> ${v.fuel_type ?? 'Gasoline'}</span>
-            <span class="vehicle-spec-item"><i class="fa-solid fa-snowflake" style="color:#0284c7;"></i> ${v.has_ac !== false ? 'AC' : 'Non-AC'}</span>
+            ${specIconAc}
           </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:12px;">
@@ -440,16 +644,15 @@ async function openBookingModal(vehicleId) {
     return;
   }
 
-  const v = state.vehicles.find(item => item.id === vehicleId);
+  const v = state.vehicles.find(item => Number(item.id) === vehicleId);
   if (!v) return;
 
   const rate = getVehicleRate(v);
   const todayStr = new Date().toISOString().slice(0, 10);
 
   let selectedPct = 20; // Default 20% downpayment
-  let selectedDriverId = '';
 
-  const modal = openModal(`
+  openModal(`
     <div class="modal-head">
       <div>
         <div class="modal-title">${v.name}</div>
@@ -505,7 +708,6 @@ async function openBookingModal(vehicleId) {
 
     <!-- Summary Box -->
     <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;margin-bottom:18px;" id="bSummaryBox">
-      <!-- Calculated dynamically -->
     </div>
 
     <button type="button" class="btn btn-primary btn-block" id="btnConfirmBooking">
@@ -525,7 +727,7 @@ async function openBookingModal(vehicleId) {
     const vehicleCost = days * rate;
 
     const dId = driverInput.value;
-    const selectedDriver = dId ? state.drivers.find(dr => String(dr.id) === dId) : null;
+    const selectedDriver = dId ? state.drivers.find(dr => String(dr.id) === String(dId)) : null;
     const driverFee = selectedDriver ? (selectedDriver.daily_fee || 500) * days : 0;
 
     const totalCost = vehicleCost + driverFee;
